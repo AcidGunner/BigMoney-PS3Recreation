@@ -9,8 +9,9 @@ You need a machine running Linux. WSL is supported.
 
 1. Get [PS3DEV](https://github.com/ps3dev/ps3dev) and it's dependencies.
 2. Copy `/usr/local/ps3dev/portlibs/ppu/include/freetype2/freetype` folder to `/usr/local/ps3dev/portlibs/ppu/include` cuz idk why they don't fix it.
-3. Compile the game using `make pkg` command.
-4. Install PKG in your PS3 system.
+3. Install `nvidia-cg-toolkit` via `sudo apt-get install`, or whatever you use, `pacman -S`, idk.
+4. Compile the game using `make pkg` command.
+5. Install PKG in your PS3 system.
 
 # What else I need?
 1. You need to actually own the copy of a game. Get it on [Steam](https://store.steampowered.com/app/3360/Big_Money_Deluxe/), like c'mon, it ain't that expensive.
