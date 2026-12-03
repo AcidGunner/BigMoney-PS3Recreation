@@ -4,6 +4,8 @@
 #include <pngdec/pngdec.h>
 #include <sysutil/msg.h>
 
+#define GAME_DIR "/dev_hdd0/game/BIGMONEY0/USRDIR/"
+
 extern char global_name[];
 extern char global_version[];
 
@@ -26,6 +28,8 @@ extern int current_bgm;
 extern int start_music;
 extern int game_init;
 
+extern int soundtesttrack;
+
 typedef struct
 {
     short *pcm;
@@ -35,28 +39,27 @@ typedef struct
     int voice;
 } SoundEffect;
 
-SoundEffect sfx_buy;
+SoundEffect sfx_tone1;
+SoundEffect sfx_tone2;
+SoundEffect sfx_tone3;
+SoundEffect sfx_tone4;
+SoundEffect sfx_tone5;
+SoundEffect sfx_tone6;
+SoundEffect sfx_tone7;
+SoundEffect sfx_tone8;
+SoundEffect sfx_tone9;
+SoundEffect sfx_action;
 
-#define BGM_LIST 200
-#define MUS_DIR "/dev_hdd0/game/BIGMONEY0/USRDIR/music/"
-
-#define TOTAL_SHEETS 30
+#define TOTAL_SHEETS 2
 pngData spritesheet[TOTAL_SHEETS];
 u32 sprite_off[TOTAL_SHEETS];
 
-const char *bgm[BGM_LIST];
-int bgm_start[BGM_LIST];
-int bgm_end[BGM_LIST];
-
 int LoadSFX();
-void init_sfx();
-void init_bgm();
+bool init_sfx();
 
 int RandRange(int min, int max);
 int max(int min, int max);
 
-void PlayBGM(int id, int inf);
-void UpdateBGM(void);
 void PlaySFX(SoundEffect *sfx);
 void StopSFX(SoundEffect *sfx);
 

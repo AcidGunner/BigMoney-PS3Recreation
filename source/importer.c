@@ -7,9 +7,9 @@
 #include "spu_soundmodule.bin.h"
 
 char global_name[] = "Big Money";
-char global_version[] = "Proof of Concept";
+char global_version[] = "v0.1";
 
-bool doLogs = true;
+bool doLogs = false;
 
 float RENDER_SIZE;
 int RENDERING_PIXELS = 16;
@@ -35,6 +35,8 @@ int fps = 0;
 static int frames = 0;
 static u64 last_time = 0;
 
+int soundtesttrack = 0;
+
 float lerp(int x, int y, float amount)
 {
 	return x + amount * (y - x);
@@ -58,23 +60,6 @@ void UpdateFPS()
     }
 }
 
-int sex = 2147483647;
-
-void init_bgm()
-{
-	for(int z = 0; z < BGM_LIST; z++)
-	{
-		bgm[z] = "";
-		bgm_start[z] = 0;
-		bgm_end[z] = sex;
-	}
-	
-	bgm[0] = MUS_DIR "title.mp3";
-	bgm_start[0] = 18400;
-	bgm_end[0] = 132794;
-	
-}
-
 int LoadSFX(SoundEffect *sfx, const void *data, int size)
 {
     sfx->pcm_size = size * 20;
@@ -91,9 +76,87 @@ int LoadSFX(SoundEffect *sfx, const void *data, int size)
     return 1;
 }
 
-void init_sfx()
+static void *LoadFile(const char *path, u32 *out_size)
 {
-	//LoadSFX(&sfx_buy, cash_register_bin, cash_register_bin_size);
+    FILE *file;
+    long file_size;
+    void *buffer;
+
+    if (!path || !out_size) return NULL;
+
+    file = fopen(path, "rb");
+    if (!file)
+    {
+        DebugLog("LOAD: Cannot open file: %s\n", path);
+        return NULL;
+    }
+
+    if (fseek(file, 0, SEEK_END) != 0)
+    {
+        fclose(file);
+        return NULL;
+    }
+
+    file_size = ftell(file);
+
+    if (file_size <= 0 || file_size > 0xFFFFFFFF)
+    {
+        fclose(file);
+        return NULL;
+    }
+
+    rewind(file);
+
+    buffer = malloc((size_t)file_size);
+    if (!buffer)
+    {
+        fclose(file);
+        return NULL;
+    }
+
+    if (fread(buffer, 1, (size_t)file_size, file) != (size_t)file_size)
+    {
+        free(buffer);
+        fclose(file);
+        return NULL;
+    }
+
+    fclose(file);
+
+    *out_size = (u32)file_size;
+    return buffer;
+}
+
+int LoadSFXFromFile(SoundEffect *sfx, const char *path)
+{
+    u32 file_size = 0;
+    void *data = LoadFile(path, &file_size);
+	
+    if (!data || file_size <= 0)
+    {
+        if (data) free(data);
+        return 0;
+    }
+	
+    int result = LoadSFX(sfx, data, file_size);
+    free(data);
+    return result;
+}
+
+bool init_sfx()
+{
+	if(LoadSFXFromFile(&sfx_tone1, GAME_DIR "sounds/tone1.ogg") == 0) return false;
+	if(LoadSFXFromFile(&sfx_tone2, GAME_DIR "sounds/tone2.ogg") == 0) return false;
+	if(LoadSFXFromFile(&sfx_tone3, GAME_DIR "sounds/tone3.ogg") == 0) return false;
+	if(LoadSFXFromFile(&sfx_tone4, GAME_DIR "sounds/tone4.ogg") == 0) return false;
+	if(LoadSFXFromFile(&sfx_tone5, GAME_DIR "sounds/tone5.ogg") == 0) return false;
+	if(LoadSFXFromFile(&sfx_tone6, GAME_DIR "sounds/tone6.ogg") == 0) return false;
+	if(LoadSFXFromFile(&sfx_tone7, GAME_DIR "sounds/tone7.ogg") == 0) return false;
+	if(LoadSFXFromFile(&sfx_tone8, GAME_DIR "sounds/tone8.ogg") == 0) return false;
+	if(LoadSFXFromFile(&sfx_tone9, GAME_DIR "sounds/tone9.ogg") == 0) return false;
+	if(LoadSFXFromFile(&sfx_action, GAME_DIR "sounds/action.ogg") == 0) return false;
+	
+	return true;
 }
 
 int RandRange(int min, int max)
@@ -109,33 +172,6 @@ int max(int min, int max)
 	biggest = (min > max) ? min : max;
 	
 	return biggest;
-}
-
-void PlayBGM(int id, int inf)
-{
-	StopAudio();
-	
-	FILE *fp = fopen(bgm[id], "rb");
-	
-	if(!fp)
-    {
-        DebugLog("Error! No music found.\n");
-        return;
-    }
-	
-    PlayAudiofd(fp, 0, inf ? AUDIO_INFINITE_TIME : AUDIO_ONE_TIME);
-    current_bgm = id;
-	
-	DebugLog("FILE: %s\n", bgm[id]);
-	DebugLog("START: %d  ---  ", bgm_start[id]);
-	DebugLog("END: %d\n", bgm_end[id]);
-}
-
-void UpdateBGM(void)
-{
-	s32 temp_t = GetTimeAudio();
-	int tempzz = 50;
-	if(temp_t >= bgm_end[current_bgm]-tempzz) SetTimeAudio(bgm_start[current_bgm]-tempzz);
 }
 
 void PlaySFX(SoundEffect *sfx)
@@ -183,7 +219,11 @@ void Initialize()
 	sysSpuRawCreate(&spu, NULL);
 	sysSpuImageImport(&spu_image, spu_soundmodule_bin, 0);
 	sysSpuRawImageLoad(spu, &spu_image);
-	//SND_Init(spu);
+	
+	// int snd_result = SND_Init(spu);
+	// DebugLog("SND_Init returned: %d\n", snd_result);
+	
+	// currently soundlib conflicts with mikmod. todo: fix it
 	Tracker_Init();
 }
 

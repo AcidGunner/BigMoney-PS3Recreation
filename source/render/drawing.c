@@ -88,34 +88,64 @@ void drawScene()
 			case LOGO:
 			{
 				SetFontSize(28, 32);
-				DrawSprite(1, 0, 0, 0, 640, 480, 260, 260, 0, color);
+				DrawSprite(1, 0, 0, 0, 640, 480, 260, 260, 5, color);
 				DrawFString(0, 4, 4, 0xffffffff, 0, 32, "AcidNT3.1 Productions\nTEMP LOGO\n\nPRESS ANY KEY TO SKIP");
 				break;
 			}
 			case TITLE:
 			{
-				DrawSprite(2, 0, 0, 0, 640, 480, 640, 480, 1, color);
+				DrawSprite(2, 0, 0, 0, 640, 480, 640, 480, 5, color);
 				DrawSprite(3, 0, 0, 85, 613, 403, 613, 403, 0, color);
 				DrawFString(0, 4, 4, 0xffffffff, 0, 32, "%s (%s)", global_name, global_version);
 				break;
 			}
 			case TEST:
 			{
-				DrawSprite(5, 0, 0, 0, 640, 480, 640, 480, 0, color);
-				DrawFString(0, 4, 64, 0xffffffff, 0, 28, "Test of being not dead: %d", count_frames);
-				DrawFString(0, 40, 128, 0xffffffff, 0, 28, "Play main theme");
-				DrawFString(0, 40, 160, 0xffffffff, 0, 28, "Play Action theme");
-				DrawFString(0, 40, 192, 0xffffffff, 0, 28, "Play Strategy theme");
-				DrawFString(0, 40, 224, 0xffffffff, 0, 28, "Play Puzzle theme");
-				DrawFString(0, 40, 256, 0xffffffff, 0, 28, "Play Game over theme");
-				DrawFString(0, 40, 288, 0xffffffff, 0, 28, "Play Action complete theme");
-				DrawFString(0, 4, 438, 0xffffffff, 0, 28, "(Loaded from .it file)");
+				DrawSprite(2, 0, 0, 0, 640, 480, 640, 480, 5, color);
+				DrawSprite(3, 0, 0, 85, 613, 403, 613, 403, 0, color);
+				DrawBackground2D(0x0000044, -1);
+				DrawFString(0, 4, 64, 0xffffffff, 0, 28, "Debug Screen");
+				DrawFString(0, 40, 128, 0xffffffff, 0, 28, "Start the GAME");
+				DrawFString(0, 40, 150, 0xffffffff, 0, 28, "SoundTEST");
 				DrawButton(4, 128, PAD_START, 0);
-				DrawButton(4, 160, PAD_CROSS, 0);
-				DrawButton(4, 192, PAD_CIRCLE, 0);
-				DrawButton(4, 224, PAD_SQUARE, 0);
-				DrawButton(4, 256, PAD_TRIANGLE, 0);
-				DrawButton(4, 288, PAD_SELECT, 0);
+				DrawButton(4, 150, PAD_SELECT, 0);
+				break;
+			}
+			case GAME:
+			{
+				//DrawSprite(2, 0, 175, 6, 406, 465, 406, 465, 6, color);
+				DrawSprite(9, 0, 175, 6, 467, 465, 406, 465, 6, color);
+				int grid_offset_x = ((640 - (MAX_W * 29)) / 2)+36+29;
+				int grid_offset_y = (((480 - (MAX_H * 29)) / 2))-8+29;
+				
+				DrawSprite(5, 0, 0, 0, 640, 480, 640, 480, 5, color);
+				
+				int x, y;
+				for (x = 0; x < MAX_W; x++)
+				{
+					for (y = 0; y < MAX_H; y++)
+					{
+						float px = grid_offset_x + board[x][y].vx * 29.0f;
+						float py = grid_offset_y + board[x][y].vy * 29.0f;
+
+						if(board[x][y].active) DrawSprite(7, board[x][y].id * 16, px, py, 29, 29, 29, 29, 0, color);
+					}
+				}
+				
+				int cx = grid_offset_x + cursorX * 29;
+				int cy = grid_offset_y + cursorY * 29;
+				DrawSprite(8, 0, cx-10, cy-10, 54, 54, 54, 54, 0, color);
+				break;
+			}
+			case SOUNDTEST:
+			{
+				DrawSprite(2, 0, 0, 0, 640, 480, 640, 480, 5, color);
+				DrawSprite(3, 0, 0, 85, 613, 403, 613, 403, 0, color);
+				DrawBackground2D(0x0000044, -1);
+				DrawFString(0, 4, 64, 0xffffffff, 0, 28, "SoundTEST");
+				DrawFString(0, 40, 128, 0xffffffff, 0, 28, "TRACK: %d", soundtesttrack);
+				DrawFString(0, 40, 256, 0xffffffff, 0, 28, "GO BACK");
+				DrawButton(4, 256, PAD_CIRCLE, 0);
 				break;
 			}
 			default: break;

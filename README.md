@@ -1,6 +1,9 @@
 # Big Money: PS3 Edition
 Welcome to Big Money! This is the fan-made project that aims to recreate Big Money: Deluxe for PlayStation 3 system using PSL1GHT.
 
+> [!NOTE]
+> This PS3 recreation does NOT include any game assets, you MUST provide your own from your game copy.
+
 # How to compile?
 You need a machine running Linux. WSL is supported.
 
@@ -15,6 +18,8 @@ You need a machine running Linux. WSL is supported.
 
 # Additional Notes
 * The game's code is partially AI-Assisted.
+* The current problem is that there is no sound support.
+* You cannot lose currently.
 * This project uses [stb_image](https://github.com/nothings/stb).
 * This project uses RSXUtil. The license for this utility is the same as the homebrew's license.
 * This project is not official and not either endorsed or approved by PopCap Games Inc.

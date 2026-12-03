@@ -2,8 +2,6 @@
 #include "rsxutil.h"
 #define MAX_BUFFERS 2
 
-#define GAME_DIR "/dev_hdd0/game/BIGMONEY0/USRDIR/"
-
 #include <sysutil/sysutil.h>
 
 #include "soundlib/spu_soundlib.h"
@@ -41,14 +39,19 @@ bool old_control_upR = false;
 bool old_control_downR = false;
 bool old_control_any = false;
 
+int rowTimer = 0;
+
 bool LoadImages()
 {
 	// oh boy this is huge. make sure to really own teh game cuz yes.
 	if(!RSX_LoadTextureFromFile(2, GAME_DIR "images/titleback.jpg")) return false;
 	if(!RSX_LoadTextureFromFileMasked(3, GAME_DIR "images/mrmoneybags.jpg", GAME_DIR "images/_mrmoneybags.gif")) return false;
-	if(!RSX_LoadTextureFromFileMasked(4, GAME_DIR "images/rightbar2.jpg", GAME_DIR "images/_rightbar2.gif")) return false;
+	//if(!RSX_LoadTextureFromFileMasked(4, GAME_DIR "images/rightbar2.jpg", GAME_DIR "images/_rightbar2.gif")) return false;
 	if(!RSX_LoadTextureFromFileMasked(5, GAME_DIR "images/leftbar.jpg", GAME_DIR "images/_leftbar.gif")) return false;
-	if(!RSX_LoadTextureFromFileMasked(6, GAME_DIR "images/dollarstrip.gif", GAME_DIR "images/_dollarstrip.gif")) return false;
+	//if(!RSX_LoadTextureFromFileMasked(6, GAME_DIR "images/dollarstrip.gif", GAME_DIR "images/_dollarstrip.gif")) return false;
+	if(!RSX_LoadTextureFromFileMasked(7, GAME_DIR "images/horzcoins.gif", GAME_DIR "images/_horzcoins.gif")) return false;
+	if(!RSX_LoadTextureFromFileMasked(8, GAME_DIR "images/cursor_pointer.gif", GAME_DIR "images/_cursor_pointer.gif")) return false;
+	if(!RSX_LoadTextureFromFile(9, GAME_DIR "images/backdrop.jpg")) return false;
 	
 	// after everything checks out
 	return true;
@@ -78,7 +81,8 @@ int main(int argc, const char* argv[])
 	}
 
 	DebugLog("Display: %dx%d\n", screen_width, screen_height);
-	for (int i = 0; i < MAX_BUFFERS; i++) {
+	for (int i = 0; i < MAX_BUFFERS; i++)
+	{
 		if (!makeBuffer(&buffers[i], screen_width, screen_height, i))
 		{
 			DebugLog("Failed to create framebuffer %d!\n", i);
@@ -104,8 +108,11 @@ int main(int argc, const char* argv[])
 	savestate_init();
 	Initialize();
 	
-	init_bgm();
-	init_sfx();
+	if(!init_sfx())
+	{
+		msgDialogOpen2(MSG_DIALOG_NORMAL | MSG_DIALOG_BTN_TYPE_OK | MSG_DIALOG_DISABLE_CANCEL_ON,
+			"Error!\n\"sounds\" folder not found, or incomplete.", DemoCompleteCallback, NULL, NULL);
+	}
 	
 	ioPadInit(7);
 	Load_PNG();
@@ -208,14 +215,67 @@ int main(int argc, const char* argv[])
 						}
 						case TEST:
 						{
-							if(paddata.BTN_CROSS && !oldpad.BTN_CROSS) Tracker_GotoPattern(24);
-							if(paddata.BTN_CIRCLE && !oldpad.BTN_CIRCLE) Tracker_GotoPattern(38);
-							if(paddata.BTN_SQUARE && !oldpad.BTN_SQUARE) Tracker_GotoPattern(0);
-							if(paddata.BTN_TRIANGLE && !oldpad.BTN_TRIANGLE) Tracker_GotoPattern(55);
-							if(paddata.BTN_START && !oldpad.BTN_START) Tracker_GotoPattern(70);
-							if(paddata.BTN_SELECT && !oldpad.BTN_SELECT) Tracker_GotoPattern(35);
+							if(paddata.BTN_START && !oldpad.BTN_START) 
+							{
+								currentScreen = GAME;
+								Tracker_GotoPattern(24);
+								PlaySFX(&sfx_action);
+								
+								GenerateBoard();
+								InitialBoardFill();
+								rowTimer = 250;
+							}
 							
-							//FadeInOut(&currentScreen, CREDITS);
+							if(paddata.BTN_SELECT && !oldpad.BTN_SELECT) 
+							{
+								currentScreen = SOUNDTEST;
+								soundtesttrack = 0;
+							}
+							break;
+						}
+						case GAME:
+						{
+							if(control_left && !old_control_left) MoveCursor(-1, 0);
+							if(control_right && !old_control_right) MoveCursor(1, 0);
+							if(control_up && !old_control_up) MoveCursor(0, -1);
+							if(control_down && !old_control_down) MoveCursor(0, 1);
+							
+							if(paddata.BTN_CROSS && !oldpad.BTN_CROSS)
+							{
+								if (TryClearCombo(cursorX, cursorY))
+								{
+									/* Play sfx_combo_0 and sfx_coins_0 here. */
+								}
+							}
+							
+							if (rowTimer > 0) rowTimer--;
+							else
+							{
+								AddBoardRow();
+								rowTimer = 250;
+
+								/* Play sfx_money_up here. */
+							}
+							
+							UpdateBoardAnimation();
+							break;
+						}
+						case SOUNDTEST:
+						{
+							if(control_left && !old_control_left && soundtesttrack>0) soundtesttrack--;
+							if(control_right && !old_control_right && soundtesttrack<7) soundtesttrack++;
+							if(paddata.BTN_CROSS && !oldpad.BTN_CROSS)
+							{
+								if(soundtesttrack==0) Tracker_GotoPattern(70);
+								else if(soundtesttrack==1) Tracker_GotoPattern(24);
+								else if(soundtesttrack==2) Tracker_GotoPattern(38);
+								else if(soundtesttrack==3) Tracker_GotoPattern(0);
+								else if(soundtesttrack==4) Tracker_GotoPattern(35);
+								else if(soundtesttrack==5) Tracker_GotoPattern(52);
+								else if(soundtesttrack==6) Tracker_GotoPattern(22);
+								else if(soundtesttrack==7) Tracker_GotoPattern(55);
+							}
+							if(paddata.BTN_CIRCLE && !oldpad.BTN_CIRCLE) currentScreen = TEST;
 							break;
 						}
 						default: break;

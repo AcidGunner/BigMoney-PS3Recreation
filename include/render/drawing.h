@@ -27,7 +27,9 @@ typedef enum GameScreen
 {
 	LOGO,
 	TITLE,
-	TEST
+	TEST,
+	GAME,
+	SOUNDTEST
 }
 GameScreen;
 

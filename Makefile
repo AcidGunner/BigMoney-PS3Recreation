@@ -3,13 +3,12 @@ ifeq ($(strip $(PSL1GHT)),)
 $(error "Please set PSL1GHT in your environment. export PSL1GHT=<path>")
 endif
 
-TITLE		:=	Big Money
+TITLE		:=	Big Money! Deluxe
 APPID		:=	BIGMONEY0
 CONTENTID	:=	HP0031-$(APPID)_00-0000000000000000
 
-#SFOXML		:=	param/sfo.xml
-#ICON0		:=  param/ICON0.PNG
-#PKGFILES	:=	files
+SFOXML		:=	param/sfo.xml
+ICON0		:=  param/ICON0.PNG
 
 include $(PSL1GHT)/ppu_rules
 
